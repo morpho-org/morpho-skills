@@ -23,7 +23,7 @@ sequenceDiagram
   App->>API: POST /v0/actions/... x-api-key, Morpho-Actions-Version: v1, no redirects
   alt 503 ACTIONS_VERSION_ROLLING_OUT / 410 ACTIONS_VERSION_UNSUPPORTED / 400 ACTIONS_VERSION_INVALID
     API-->>App: error (503 carries Retry-After)
-    Note over App: bounded retry on 503, else stop; never drop or change the tag silently
+    Note over App: bounded retry on 503, else stop, never drop or change the tag silently
   end
   API-->>App: 200 body + Morpho-Action-Proof (signed by Morpho's attestor)
   App->>J: keys, cached at most 60 s, refetched on unknown kid
