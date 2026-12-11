@@ -89,7 +89,7 @@ Standard vault intents default to two hours, valid more than 60 seconds and at m
 
 Every successful action response carries a `Morpho-Action-Proof` header: a compact JWS that Morpho signs over the exact request and response bytes. Verify it before showing typed data or sending calls. An unverified response is not a plan.
 
-Use the `postAction` and `runAction` TypeScript helpers published in the [Actions documentation](https://api.morpho.org/actions/docs), unmodified. They run server-side on Node.js 20 or later with the `jose` library. Do not rewrite the procedure from this summary; the steps below are what the helper must be seen to do.
+Verify with `verifyCalldata(intent, calls, { proof })` from `@morpho-org/calldata-verifier`, pinned exactly to the release the [Actions OpenAPI](https://api.morpho.org/actions/docs) names for your `Morpho-Actions-Version` tag, server-side. The [Actions API integration skill](../../morpho-api-integration/SKILL.md) has the copyable recipe, the signed-tag check and the continuation flow. Do not rewrite the procedure from this summary; the steps below are what the code must be seen to do.
 
 1. **Send only to the keyed origin.** POST to a path under `/v0/actions/` on the keyed origin, with the key in `x-api-key`. The proof binds the path but not the host, so a request sent elsewhere could be relayed with a genuine response. Do not follow redirects.
 2. **Keep the exact bytes.** Keep the request body bytes that were sent. Read the response body as bytes before parsing it as JSON. A client that decodes compression, such as `fetch`, hashes the decoded bytes.
@@ -104,6 +104,7 @@ Use the `postAction` and `runAction` TypeScript helpers published in the [Action
    - `action_id` and `action` equal the response's `data.action_id` and `data.action`.
    - `request` holds `POST`, the request path (`target`), the request `Content-Type` and the base64url SHA-256 of the request body (`body_sha256`).
    - `response` holds the HTTP status, the response `Content-Type` and the base64url SHA-256 of the response body.
+   - `api_version` equals the `Morpho-Actions-Version` tag that was sent (`v1` if omitted); a missing claim fails, and the echoed response header does not count. No verifier release checks this claim yet, so check it after the proof verifies.
 5. **Check `decision` against the response.** It is `signature_required` for a `signature_required` response, `rejected` for `simulation_failed`, and `approved` for `prepared` with `simulation.status` `success`. Send calls only when `status` is `prepared` and the verified decision is `approved`.
 6. **Check scope before the wallet signs or sends.** The response's `chain_id` and every typed-data `domain.chainId` equal the chosen chain, the action's `account` is the sending wallet (the published wallet module checks this), and `expires_at` has not passed. Before each typed-data signature, more than 60 seconds must remain. Have the user approve each typed-data request, and stop after three signature rounds.
 
@@ -118,5 +119,5 @@ What the proof does and does not establish:
 Other environments and languages:
 
 - **Staging.** Against `https://private-api.dev.morpho.dev`, fetch the key set from that origin and require the issuer `https://api.dev.morpho.dev/v0/actions`.
-- **Go, Python and Java.** The documentation publishes a verifier for each. They return verified `data`, `decision` and an `execute_calls` flag, and send only when that flag is true. They verify the proof only; the application still performs step 6 and the wallet flow.
+- **Go.** calldata-verifier-go has the same `VerifyCalldata` entry point; the Actions documentation names the release. Other languages follow the documentation's "Authenticate responses outside SDK coverage" procedure. The application still performs step 6 and the wallet flow.
 - **Support.** Include the `request_id` and, for a successful response, the `Morpho-Action-Proof` header value.
