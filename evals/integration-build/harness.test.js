@@ -115,3 +115,22 @@ test('source digest reads app files but skips external symlinks', () => {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('the mcp-skills arm attaches the Morpho server with only the two skill tools', () => {
+  const { ARMS } = require('./providers/claude-code');
+  const arm = ARMS['mcp-skills'];
+  assert.deepEqual(arm.tools, ['mcp__morpho__morpho_integration_guide', 'mcp__morpho__morpho_integration_review']);
+  assert.equal(arm.args[0], '--mcp-config');
+  assert.equal(JSON.parse(arm.args[1]).mcpServers.morpho.type, 'http');
+  assert.ok(!arm.tools.includes('mcp__morpho__morpho_doc_search'));
+});
+
+test('skillServerCalled reports whether the served guide was read', () => {
+  const { skillServerCalled } = require('./graders/metrics');
+  const context = (calls) => ({ providerResponse: { metadata: { skillServerCalls: calls } } });
+  assert.equal(skillServerCalled('', context([])).score, 0);
+  assert.equal(skillServerCalled('', context([{ tool: 'mcp__morpho__morpho_integration_review', input: {} }])).score, 0);
+  const used = skillServerCalled('', context([{ tool: 'mcp__morpho__morpho_integration_guide', input: {} }]));
+  assert.equal(used.score, 1);
+  assert.equal(used.pass, true);
+});

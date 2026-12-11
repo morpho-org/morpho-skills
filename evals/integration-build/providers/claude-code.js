@@ -6,6 +6,11 @@ const { ROOT, locate, resetWorkspace, digestWorkspace, checkBuild } = require('.
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..', '..');
 const DOC_SEARCH_TOOL = 'mcp__morpho__morpho_doc_search';
+const SKILL_SERVER_TOOLS = ['mcp__morpho__morpho_integration_guide', 'mcp__morpho__morpho_integration_review'];
+const morphoMcpConfig = () =>
+  JSON.stringify({
+    mcpServers: { morpho: { type: 'http', url: process.env.EVAL_MORPHO_MCP_URL || 'https://mcp.morpho.org/' } },
+  });
 const BUILT_IN_TOOLS = [
   'Task', 'Bash', 'Read', 'Write', 'Edit', 'NotebookEdit', 'Glob', 'Grep',
   'WebSearch', 'WebFetch', 'TodoWrite', 'ToolSearch', 'TaskStop', 'Monitor',
@@ -16,12 +21,11 @@ const ARMS = {
   vanilla: { tools: [], args: [] },
   mcp: {
     tools: [DOC_SEARCH_TOOL],
-    args: [
-      '--mcp-config',
-      JSON.stringify({
-        mcpServers: { morpho: { type: 'http', url: process.env.EVAL_MORPHO_MCP_URL || 'https://mcp.morpho.org/' } },
-      }),
-    ],
+    args: ['--mcp-config', morphoMcpConfig()],
+  },
+  'mcp-skills': {
+    tools: SKILL_SERVER_TOOLS,
+    args: ['--mcp-config', morphoMcpConfig()],
   },
   skill: {
     tools: ['Skill'],
@@ -88,7 +92,7 @@ module.exports = class ClaudeCodeBuildProvider {
     const args = [
       '-p', '--output-format', 'stream-json', '--verbose',
       '--model', model,
-      // dontAsk denies every tool that is not listed, so the MCP arm gets doc search and nothing else.
+      // dontAsk denies every tool that is not listed, so each MCP arm gets only its own server tools.
       '--permission-mode', 'dontAsk',
       '--allowedTools', [...BUILT_IN_TOOLS, ...arm.tools].join(','),
       ...arm.args,
@@ -98,6 +102,7 @@ module.exports = class ClaudeCodeBuildProvider {
 
     const toolCalls = {};
     const skillsInvoked = [];
+    const skillServerCalls = [];
     const started = Date.now();
     const run = await runClaude({
       args,
@@ -111,6 +116,7 @@ module.exports = class ClaudeCodeBuildProvider {
           if (block.type !== 'tool_use') continue;
           toolCalls[block.name] = (toolCalls[block.name] || 0) + 1;
           if (block.name === 'Skill' && block.input?.skill) skillsInvoked.push(block.input.skill);
+          if (SKILL_SERVER_TOOLS.includes(block.name)) skillServerCalls.push({ tool: block.name, input: block.input || {} });
         }
       },
     });
@@ -143,9 +149,12 @@ module.exports = class ClaudeCodeBuildProvider {
       toolCalls,
       skillsInvoked,
       docSearchCalls: toolCalls[DOC_SEARCH_TOOL] || 0,
+      skillServerCalls,
       permissionDenials: (result.permission_denials || []).length,
       build: process.env.EVAL_SKIP_BUILD_CHECK === '1' ? undefined : checkBuild(paths.workspace),
       transcript: paths.transcript,
     };
   }
 };
+
+module.exports.ARMS = ARMS;

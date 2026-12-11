@@ -1,4 +1,4 @@
-description: Morpho integration build — rubric suite (vanilla vs MCP doc search vs integration skill)
+description: Morpho integration build — rubric suite (vanilla vs MCP doc search vs integration skill vs skills over MCP)
 
 prompts:
   - file://prompt.txt
@@ -17,6 +17,10 @@ providers:
     label: integration-skill
     config:
       arm: skill
+  - id: file://providers/claude-code.js
+    label: mcp-skills
+    config:
+      arm: mcp-skills
 
 tests: file://scenarios.yaml
 
@@ -62,6 +66,10 @@ defaultTest:
       metric: DocSearchCalled
       weight: 0
       value: file://graders/metrics.js:docSearchCalled
+    - type: javascript
+      metric: SkillServerCalled
+      weight: 0
+      value: file://graders/metrics.js:skillServerCalled
 
 evaluateOptions:
   # One build at a time by default. Each build is a long Claude Code session.
