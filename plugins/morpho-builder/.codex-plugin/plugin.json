@@ -17,6 +17,7 @@
       "Morpho Vault V2: build/review earn integrations where users deposit loan assets (e.g. stablecoins) to earn yield",
       "Morpho Blue: build/review variable-rate market integrations for stablecoin loans against crypto collateral",
       "Morpho Midnight: build/review fixed-rate, fixed-maturity borrowing integrations on supported chains",
+      "Actions API: wire Morpho-Actions-Version, proof and signed api_version checks, calldata-verifier and continuations yourself, and keep the verifier at the release the API names",
       "Migration: audit existing GraphQL integrations, map consumed fields to REST, replace legacy transaction builders with Actions and verify outputs with explicit gaps"
     ]
   }

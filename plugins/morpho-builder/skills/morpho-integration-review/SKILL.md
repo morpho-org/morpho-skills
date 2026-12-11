@@ -7,7 +7,7 @@ description: Review a Morpho integration read-only against the morpho-integratio
 
 This skill applies the morpho-integration skill's manual and needs it installed alongside; if that manual is missing, stop and ask the user to install it rather than reviewing from memory.
 
-Review is read-only: do not change code, configuration, copy or external state. Read the [shared manual](../morpho-integration/SKILL.md), [UI principles](../morpho-integration/references/ui-principles.md), [integrator handbook](../morpho-integration/references/handbook.md), [REST API best practice](../morpho-integration/references/rest-api-best-practice.md) and only the applicable product manuals: [Vaults](../morpho-integration/references/vault-v2.md), [Blue](../morpho-integration/references/blue.md), [Midnight](../morpho-integration/references/midnight.md).
+Review is read-only: do not change code, configuration, copy or external state. Read the [shared manual](../morpho-integration/SKILL.md), [UI principles](../morpho-integration/references/ui-principles.md), [integrator handbook](../morpho-integration/references/handbook.md), [REST API best practice](../morpho-integration/references/rest-api-best-practice.md), the [Actions API integration skill](../morpho-api-integration/SKILL.md) when the integration prepares transactions, and only the applicable product manuals: [Vaults](../morpho-integration/references/vault-v2.md), [Blue](../morpho-integration/references/blue.md), [Midnight](../morpho-integration/references/midnight.md).
 
 ## Establish scope and contracts
 
@@ -30,7 +30,7 @@ Use these read-only prompts in parallel when delegation is available; otherwise 
 | Intent-to-confirmation continuity and consent | [Transaction friction](references/checkers/transaction-friction.md) |
 | Entry points, prompts and position visibility | [Discovery and activation](references/checkers/discovery-activation.md) |
 | Explanations and paths to learn more | [User education](references/checkers/user-education.md) |
-| API choice, read conventions and proof verification | [REST API usage](references/checkers/rest-api-usage.md) |
+| API choice, read conventions, proof, tag and verifier checks | [REST API usage](references/checkers/rest-api-usage.md) |
 | Units, calculations and transaction integrity | [Math correctness](references/checkers/math-correctness.md) |
 
 The first nine follow the [handbook](../morpho-integration/references/handbook.md) categories; the last two cover [REST API best practice](../morpho-integration/references/rest-api-best-practice.md) and the shared manual's units and transaction rules. Handbook priorities order the findings: trust-critical gaps first, then recommended, then nice to have.

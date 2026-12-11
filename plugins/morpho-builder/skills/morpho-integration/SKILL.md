@@ -12,7 +12,7 @@ Core rules, not the whole manual: every section and linked reference still appli
 - Keep Actions and Merkl credentials server-side ([keys](#data-use-the-published-contracts)).
 - Read protocol data, history included, from Core and Midnight REST, and every page before a total or "none found"; where REST lacks a route, name the other source and why ([data](#data-use-the-published-contracts)).
 - Prepare every protocol transaction through Actions with the integration's configured `calldata_origin`, never hand-built calldata; Merkl claims are excepted ([intent](#initial-intent-and-funding), [claims](references/vault-v2.md#rewards-and-claims)).
-- Verify `Morpho-Action-Proof` before exposing typed data or calls ([proof](#verify-before-exposing-a-plan)).
+- Verify `Morpho-Action-Proof`, the signed `api_version` and the calls against the intent before exposing typed data or calls ([proof](#verify-before-exposing-a-plan), [Actions API integration](../morpho-api-integration/SKILL.md)).
 - Handle every Actions status: review and continue `signature_required`; send only `prepared` calls whose simulation succeeded (Merkl claims excepted), with review values from it. Recheck account, chain and validity before each signature and send ([rounds](#signature-rounds-and-simulation)).
 - Show the official Powered by Morpho badge where users interact with Morpho and say the integrator operates the interface while the protocol is Morpho's; linking the disclaimer from it is recommended ([attribution](references/handbook.md#attribution-and-protocol-boundary)).
 - Before a user's first protocol interaction, require acknowledgment of a notice naming the integrator's own terms and Morpho's Disclaimer, in the handbook's wording; this is an obligation ([disclaimer](references/handbook.md#legal-acknowledgment)).
@@ -83,7 +83,7 @@ Use `signature_mode: "auto"` only where accepted, supported ERC-2612 permits onl
 
 ### Verify before exposing a plan
 
-Copy the documented TypeScript `postAction`/`runAction` helper from the [Actions documentation](https://api.morpho.org/actions/docs); do not reimplement the verification/wallet flow from a sketch.
+Verify with `@morpho-org/calldata-verifier`, pinned to the release the Actions OpenAPI names for your `Morpho-Actions-Version` tag, as the [Actions API integration skill](../morpho-api-integration/SKILL.md) shows; do not reimplement the verification/wallet flow from a sketch.
 
 Verify `Morpho-Action-Proof` before exposing typed data or calls, following the [proof procedure](references/rest-api-best-practice.md#verify-the-actions-response-proof). The helper POSTs only to a `/v0/actions/` path on the keyed origin without following redirects, and hashes the exact request and response bytes. It allows only ES256 with one same-origin JWKS key by `kid`, the canonical issuer (not the host called), the documented `typ`, audience and subject, an unexpired `exp` and an `iat` within 60 seconds. Claims must match `X-Request-Id`, the action, method, path, content types, status and both body hashes. Send calls only for `prepared` with a verified `approved` decision.
 
