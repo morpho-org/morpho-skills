@@ -29,3 +29,13 @@ module.exports.skillInvoked = (_output, context) =>
 
 module.exports.docSearchCalled = (_output, context) =>
   flag(record(context).docSearchCalls > 0, 'morpho_doc_search was called.', 'morpho_doc_search was not called.');
+
+module.exports.skillServerCalled = (_output, context) => {
+  const calls = record(context).skillServerCalls || [];
+  const guide = calls.some((call) => call.tool.endsWith('morpho_integration_guide'));
+  return flag(
+    guide,
+    `The served guide was read (${calls.length} skill-server calls).`,
+    'The served morpho_integration_guide was not called.',
+  );
+};

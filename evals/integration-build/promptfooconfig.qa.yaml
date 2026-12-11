@@ -3,7 +3,7 @@ description: Morpho integration build — QA suite (acceptance requirements from
 prompts:
   - file://prompt.txt
 
-# Same three arms as the rubric suite. Set EVAL_REUSE_WORKSPACES=1 to grade the apps that suite built.
+# Same four arms as the rubric suite. Set EVAL_REUSE_WORKSPACES=1 to grade the apps that suite built.
 providers:
   - id: file://providers/claude-code.js
     label: vanilla
@@ -17,6 +17,10 @@ providers:
     label: integration-skill
     config:
       arm: skill
+  - id: file://providers/claude-code.js
+    label: mcp-skills
+    config:
+      arm: mcp-skills
 
 tests: file://scenarios.yaml
 
